@@ -68,7 +68,7 @@ async function run(): Promise<void> {
       throw new Error("Missing either 'issue-number' or 'comment-id'.")
     }
 
-    createOrUpdateComment(inputs, body)
+    await createOrUpdateComment(inputs, body)
   } catch (error) {
     core.debug(inspect(error))
     const errMsg = utils.getErrorMessage(error)

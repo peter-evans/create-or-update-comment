@@ -375,7 +375,7 @@ function run() {
             else {
                 throw new Error("Missing either 'issue-number' or 'comment-id'.");
             }
-            (0, create_or_update_comment_1.createOrUpdateComment)(inputs, body);
+            yield (0, create_or_update_comment_1.createOrUpdateComment)(inputs, body);
         }
         catch (error) {
             core.debug((0, util_1.inspect)(error));
@@ -444,7 +444,19 @@ function getStringAsArray(str) {
         .map(s => s.trim())
         .filter(x => x !== '');
 }
+/* eslint-disable  @typescript-eslint/no-explicit-any */
+// Octokit gives no message when it can't connect to any of a host's addresses.
+// The reason for each address is in the AggregateError that caused the failure.
+function isBlankConnectionError(error) {
+    return (error === null || error === void 0 ? void 0 : error.message) === '' && !!error.request && !error.response;
+}
 function getErrorMessage(error) {
+    var _a, _b, _c;
+    if (isBlankConnectionError(error)) {
+        const reasons = (_c = (_b = (_a = error.cause) === null || _a === void 0 ? void 0 : _a.cause) === null || _b === void 0 ? void 0 : _b.errors) === null || _c === void 0 ? void 0 : _c.map(e => e.message).join(', ');
+        const message = `Failed to connect to ${error.request.url}`;
+        return reasons ? `${message}: ${reasons}` : message;
+    }
     if (error instanceof Error)
         return error.message;
     return String(error);
