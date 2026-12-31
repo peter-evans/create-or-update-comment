@@ -171,6 +171,11 @@ function updateComment(octokit, owner, repo, commentId, body, editMode, appendSe
                     repo: repo,
                     comment_id: commentId
                 });
+                // If the connection drops partway through a reply, Octokit returns the
+                // text that it has, not an error.
+                if (typeof comment === 'string') {
+                    throw new Error(`Failed to read comment id '${commentId}'.`);
+                }
                 commentBody = appendSeparatorTo(comment.body ? comment.body : '', appendSeparator);
             }
             commentBody = truncateBody(commentBody + body);
